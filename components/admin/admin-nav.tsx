@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LayoutDashboard, FileText, BarChart3, Settings, LogOut, Inbox, Users, UserCog, UsersRound, BedDouble } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { LayoutDashboard, FileText, BarChart3, Settings, LogOut, Inbox, Users, UserCog, UsersRound, BedDouble, Plane, Handshake, Contact, Wallet } from "lucide-react";
 import { ENTITIES, CONTENT_ENTITY_KEYS } from "@/lib/admin/entities";
 import { LucideIcon } from "./lucide-icon";
 import { signOut } from "@/lib/admin/actions";
 import { cn } from "@/lib/utils";
 
-const contentEntities = CONTENT_ENTITY_KEYS.map(
+// Pacotes têm grupo próprio (Renantur / Operadoras).
+const contentEntities = CONTENT_ENTITY_KEYS.filter((k) => k !== "pacotes").map(
   (k) => ENTITIES.find((e) => e.key === k)!,
 );
 
@@ -60,8 +61,9 @@ function GroupLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function AdminNav({ novasCotacoes = 0 }: { novasCotacoes?: number }) {
+export function AdminNav({ novasCotacoes = 0, admin = false }: { novasCotacoes?: number; admin?: boolean }) {
   const pathname = usePathname();
+  const tipo = useSearchParams().get("tipo") ?? "renantur";
   const isActive = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
 
@@ -89,13 +91,23 @@ export function AdminNav({ novasCotacoes = 0 }: { novasCotacoes?: number }) {
         />
       </div>
 
+      <GroupLabel>Pacotes</GroupLabel>
+      <div className="space-y-0.5">
+        <NavLink href="/admin/pacotes?tipo=renantur" icon={<Plane className="size-[18px]" />} label="Pacotes Renantur" active={pathname.startsWith("/admin/pacotes") && tipo !== "operadora"} />
+        <NavLink href="/admin/pacotes?tipo=operadora" icon={<Handshake className="size-[18px]" />} label="Pacotes de Operadoras" active={pathname.startsWith("/admin/pacotes") && tipo === "operadora"} />
+      </div>
+
       <GroupLabel>Operação</GroupLabel>
       <div className="space-y-0.5">
         <NavLink href="/admin/cotacoes" icon={<Inbox className="size-[18px]" />} label="Cotações" active={isActive("/admin/cotacoes")} badge={novasCotacoes} />
         <NavLink href="/admin/clientes" icon={<Users className="size-[18px]" />} label="Clientes" active={isActive("/admin/clientes")} />
         <NavLink href="/admin/contratos" icon={<FileText className="size-[18px]" />} label="Vendas de pacotes" active={isActive("/admin/contratos")} />
         <NavLink href="/admin/viagens" icon={<BedDouble className="size-[18px]" />} label="Viagens (rooming / embarque)" active={isActive("/admin/viagens")} />
-        <NavLink href="/admin/relatorios" icon={<BarChart3 className="size-[18px]" />} label="Relatórios" active={isActive("/admin/relatorios")} />
+        <NavLink href="/admin/prestadores" icon={<Contact className="size-[18px]" />} label="Prestadores e Fornecedores" active={isActive("/admin/prestadores")} />
+        <NavLink href="/admin/relatorios" icon={<BarChart3 className="size-[18px]" />} label="Relatórios" active={isActive("/admin/relatorios") && !isActive("/admin/relatorios/financeiro")} />
+        {admin && (
+          <NavLink href="/admin/relatorios/financeiro" icon={<Wallet className="size-[18px]" />} label="Financeiro" active={isActive("/admin/relatorios/financeiro")} />
+        )}
         <NavLink href="/admin/configuracoes" icon={<Settings className="size-[18px]" />} label="Configurações" active={isActive("/admin/configuracoes")} />
       </div>
 

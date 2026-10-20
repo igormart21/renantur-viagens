@@ -1,7 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
+import { Cake, Wallet } from "lucide-react";
 import { FadeIn } from "@/components/admin/fade-in";
+import { isAdmin } from "@/lib/admin/auth";
 import {
   MonthlyContractsChart,
   StatusPieChart,
@@ -74,7 +77,17 @@ export default async function RelatoriosPage() {
   return (
     <FadeIn>
       <h1 className="font-display text-[34px] font-bold leading-none text-primary">Relatórios</h1>
-      <p className="mb-7 mt-2 text-sm text-muted-foreground">Desempenho comercial da operação.</p>
+      <p className="mb-5 mt-2 text-sm text-muted-foreground">Desempenho comercial da operação.</p>
+      <div className="mb-6 flex flex-wrap gap-3">
+        <Link href="/admin/relatorios/aniversariantes" className="flex items-center gap-2 rounded-xl border bg-background px-4 py-3 text-sm font-medium hover:border-primary">
+          <Cake className="size-4 text-primary" /> Aniversariantes
+        </Link>
+        {(await isAdmin()) && (
+          <Link href="/admin/relatorios/financeiro" className="flex items-center gap-2 rounded-xl border bg-background px-4 py-3 text-sm font-medium hover:border-primary">
+            <Wallet className="size-4 text-primary" /> Financeiro (lucro, comissões e fechamentos)
+          </Link>
+        )}
+      </div>
 
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {cards.map((c) => (

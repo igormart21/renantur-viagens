@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, FileDown, FileSpreadsheet, TriangleAlert } from "lucide-react";
+import { Cake, ChevronLeft, FileDown, FileSpreadsheet, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { loadTrip, missingData } from "@/lib/admin/trip";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FadeIn } from "@/components/admin/fade-in";
 import { RoomingBoard } from "@/components/admin/rooming-board";
+import { TripProviders } from "@/components/admin/trip-providers";
 
 export default async function ViagemPage({
   params,
@@ -19,7 +20,12 @@ export default async function ViagemPage({
   const { id } = await params;
   const withPending = (await searchParams).pendentes === "1";
   if (!isSupabaseConfigured) notFound();
-  const trip = await loadTrip(await createClient(), id);
+  const supabase = await createClient();
+  const [trip, { data: links }, { data: providers }] = await Promise.all([
+    loadTrip(supabase, id),
+    supabase.from("trip_providers").select("id, service, providers(id, name, category, city, phone)").eq("package_id", id).order("id"),
+    supabase.from("providers").select("id, name, category, city, phone").eq("active", true).order("name"),
+  ]);
   if (!trip) notFound();
   const { pkg, departure, passengers, rooms, unassigned, freeBeds } = trip;
   const listed = passengers.filter((p) => withPending || !p.pending);
@@ -39,11 +45,16 @@ export default async function ViagemPage({
       <Link href="/admin/viagens" className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-primary">
         <ChevronLeft className="size-4" /> Viagens
       </Link>
-      <div>
-        <h1 className="font-display text-[34px] font-bold leading-none text-primary">{String(pkg.name)}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Saída {departure ? new Date(departure + "T00:00:00").toLocaleDateString("pt-BR") : "—"}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[34px] font-bold leading-none text-primary">{String(pkg.name)}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Saída {departure ? new Date(departure + "T00:00:00").toLocaleDateString("pt-BR") : "—"}
+          </p>
+        </div>
+        <Button asChild variant="outline">
+          <Link href={`/admin/relatorios/aniversariantes?viagem=${id}`}><Cake className="size-4" /> Ver aniversariantes</Link>
+        </Button>
       </div>
 
       <Card>
@@ -107,6 +118,16 @@ export default async function ViagemPage({
               )}
             </div>
           ))}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><CardTitle className="text-base">Prestadores da viagem</CardTitle></CardHeader>
+        <CardContent>
+          <TripProviders
+            packageId={Number(id)}
+            links={(links ?? []).map((l) => ({ id: l.id, service: l.service ?? "", provider: l.providers as unknown as { id: number; name: string; category: string; city: string; phone: string } }))}
+            options={(providers ?? []) as { id: number; name: string; category: string; city: string; phone: string }[]}
+          />
         </CardContent>
       </Card>
     </FadeIn>

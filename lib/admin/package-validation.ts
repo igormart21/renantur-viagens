@@ -47,6 +47,7 @@ export function validatePackage(row: Record<string, unknown>) {
   }
   if (!row.monthly && !row.total)
     throw new Error("Informe o valor à vista ou o parcelamento.")
+  if (row.kind !== "operadora") row.kind = "renantur"
   if (!Number.isInteger(row.seats) || Number(row.seats) < 1 || Number(row.seats) > 64)
     throw new Error("O total de vagas deve ser entre 1 e 64.")
   for (const key of ["itinerary", "faq", "boarding_points"]) {

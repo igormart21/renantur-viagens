@@ -47,7 +47,9 @@ export function DataTable({
   labelPlural,
   columns,
   rows,
+  newHref,
 }: {
+  newHref?: string;
   entityKey: string;
   label: string;
   labelPlural: string;
@@ -89,7 +91,7 @@ export function DataTable({
             />
           </div>
           <Button asChild size="sm">
-            <Link href={`/admin/${entityKey}/new`}>
+            <Link href={newHref ?? `/admin/${entityKey}/new`}>
               <Plus className="mr-1.5 size-4" />
               Novo
             </Link>

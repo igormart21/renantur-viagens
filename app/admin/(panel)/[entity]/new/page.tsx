@@ -9,10 +9,15 @@ import { FadeIn } from "@/components/admin/fade-in";
 
 export default async function NewEntityPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ entity: string }>;
+  searchParams: Promise<{ tipo?: string }>;
 }) {
   const { entity: entityKey } = await params;
+  const { tipo } = await searchParams;
+  // Novo pacote já nasce no tipo do submenu (Renantur ou Operadoras).
+  const defaults = entityKey === "pacotes" && (tipo === "renantur" || tipo === "operadora") ? { kind: tipo, active: true } : null;
   const entity = getEntity(entityKey);
   if (!entity) notFound();
 
@@ -33,7 +38,7 @@ export default async function NewEntityPage({
         <CardContent className="p-6 lg:p-8">
           <EntityForm
             fields={entity.fields}
-            record={null}
+            record={defaults}
             action={action}
             cancelHref={`/admin/${entity.key}`}
           />

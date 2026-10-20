@@ -238,15 +238,19 @@ export function EntityForm({
                       id={id}
                       name={field.key}
                       defaultValue={
-                        val(record, field.key) || field.options?.[0]
+                        val(record, field.key) || field.options?.[0]?.split(":")[0]
                       }
                       className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     >
-                      {field.options?.map((o) => (
-                        <option key={o} value={o}>
-                          {o}
-                        </option>
-                      ))}
+                      {field.options?.map((o) => {
+                        // "valor:Rótulo" permite mostrar um texto diferente do valor salvo
+                        const [value, label = value] = o.split(":")
+                        return (
+                          <option key={o} value={value}>
+                            {label}
+                          </option>
+                        )
+                      })}
                     </select>
                   )}
 

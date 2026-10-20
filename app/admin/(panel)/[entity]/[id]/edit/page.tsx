@@ -8,6 +8,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { EntityForm } from "@/components/admin/entity-form";
 import { Card, CardContent } from "@/components/ui/card";
 import { FadeIn } from "@/components/admin/fade-in";
+import { PackageTabs } from "@/components/admin/package-tabs";
+import { isAdmin } from "@/lib/admin/auth";
 
 export default async function EditEntityPage({
   params,
@@ -29,11 +31,12 @@ export default async function EditEntityPage({
   if (!record) notFound();
 
   const action = saveEntityRow.bind(null, entity.key);
+  const admin = entity.key === "pacotes" && (await isAdmin());
 
   return (
     <FadeIn className="mx-auto max-w-4xl">
       <Link
-        href={`/admin/${entity.key}`}
+        href={entity.key === "pacotes" ? `/admin/pacotes?tipo=${record.kind ?? "renantur"}` : `/admin/${entity.key}`}
         className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
       >
         <ChevronLeft className="size-4" /> {entity.labelPlural}
@@ -53,6 +56,7 @@ export default async function EditEntityPage({
           </a>
         )}
       </div>
+      {entity.key === "pacotes" && <PackageTabs id={id} kind={String(record.kind ?? "renantur")} active="info" admin={admin} />}
       <Card>
         <CardContent className="p-6 lg:p-8">
           <EntityForm

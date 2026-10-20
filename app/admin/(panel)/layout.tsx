@@ -5,6 +5,7 @@ import { AdminNav } from "@/components/admin/admin-nav";
 import { AdminMobileNav } from "@/components/admin/admin-mobile-nav";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isAdmin } from "@/lib/admin/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export default async function PanelLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   let email = "";
   let novasCotacoes = 0;
+  const admin = await isAdmin().catch(() => false);
   if (isSupabaseConfigured) {
     try {
       const supabase = await createClient();
@@ -32,7 +34,7 @@ export default async function PanelLayout({
     <div className="admin-shell flex min-h-screen">
       {/* Sidebar */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 bg-[#0a2d57] md:block">
-        <AdminNav novasCotacoes={novasCotacoes} />
+        <AdminNav novasCotacoes={novasCotacoes} admin={admin} />
       </aside>
 
       {/* Conteúdo */}
@@ -40,7 +42,7 @@ export default async function PanelLayout({
         {/* Topbar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-black/5 bg-[#f1f5f9]/80 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 md:hidden">
-            <AdminMobileNav novasCotacoes={novasCotacoes} />
+            <AdminMobileNav novasCotacoes={novasCotacoes} admin={admin} />
             <span
               className="font-display text-xl font-bold text-primary"
               style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}

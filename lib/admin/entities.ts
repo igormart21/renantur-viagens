@@ -65,7 +65,8 @@ export const ENTITIES: EntityConfig[] = [
     listColumns: ["name", "category", "location", "total", "active"],
     defaultSort: "sort",
     fields: [
-      { key: "name", label: "Nome do pacote", type: "text", required: true, section: "1. Destino e apresentação" },
+      { key: "kind", label: "Tipo de pacote", type: "select", options: ["renantur:Operado pela Renantur", "operadora:De operadora (comissão)"], required: true, section: "1. Destino e apresentação" },
+      { key: "name", label: "Nome do pacote", type: "text", required: true },
       { key: "slug", label: "URL da página", type: "text", help: "Ex.: porto-de-galinhas. Se vazio, será gerada a partir do nome." },
       { key: "location", label: "Destino / localização", type: "text" },
       { key: "flag", label: "Bandeiras (emoji)", type: "text" },

@@ -14,6 +14,8 @@ import {
 import { FadeIn } from "@/components/admin/fade-in";
 import { AddAgentForm } from "@/components/admin/add-agent-form";
 import { AgentDeleteButton } from "@/components/admin/agent-delete-button";
+import { AdminToggle } from "@/components/admin/admin-toggle";
+import { isAdmin } from "@/lib/admin/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -27,10 +29,14 @@ export default async function EquipePage() {
 
   // e-mail atual (para destacar "você" e impedir auto-remoção)
   let currentEmail = "";
+  let admins = new Set<string>();
+  const iAmAdmin = await isAdmin();
   if (isSupabaseConfigured) {
     const supabase = await createClient();
     const { data } = await supabase.auth.getUser();
     currentEmail = data.user?.email ?? "";
+    const { data: rows } = await supabase.from("admin_users").select("email");
+    admins = new Set((rows ?? []).map((r) => String(r.email).toLowerCase()));
   }
 
   let users: { id: string; email?: string; created_at: string; last_sign_in_at?: string | null; user_metadata?: Record<string, unknown> }[] = [];
@@ -88,7 +94,9 @@ export default async function EquipePage() {
           <Card className="overflow-hidden p-0">
             <div className="border-b bg-white px-5 py-4">
               <h2 className="font-display text-xl font-bold text-primary">Agentes</h2>
-              <p className="text-xs text-muted-foreground">{users.length} com acesso</p>
+              <p className="text-xs text-muted-foreground">
+                {users.length} com acesso · administradores veem custos, lucro, comissões e o Financeiro{!iAmAdmin && " (somente um administrador pode alterar)"}
+              </p>
             </div>
             <Table>
               <TableHeader>
@@ -96,6 +104,7 @@ export default async function EquipePage() {
                   <TableHead className="text-xs uppercase tracking-wide">Agente</TableHead>
                   <TableHead className="text-xs uppercase tracking-wide">Criado em</TableHead>
                   <TableHead className="text-xs uppercase tracking-wide">Último acesso</TableHead>
+                  <TableHead className="text-xs uppercase tracking-wide">Permissão</TableHead>
                   <TableHead className="w-16 text-right text-xs uppercase tracking-wide">Ações</TableHead>
                 </TableRow>
               </TableHeader>
@@ -122,6 +131,9 @@ export default async function EquipePage() {
                       <TableCell className="text-sm text-muted-foreground">{fmtDate(u.created_at)}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {u.last_sign_in_at ? fmtDate(u.last_sign_in_at) : "—"}
+                      </TableCell>
+                      <TableCell>
+                        <AdminToggle email={u.email ?? ""} admin={admins.has((u.email ?? "").toLowerCase())} canEdit={iAmAdmin} />
                       </TableCell>
                       <TableCell className="text-right">
                         {!isMe && <AgentDeleteButton userId={u.id} />}

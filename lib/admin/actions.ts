@@ -1,6 +1,7 @@
 "use server";
 
-import { validatePackage } from "./package-validation";
+import { moneyValue, validatePackage } from "./package-validation";
+import { isAdmin } from "./auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
@@ -77,7 +78,7 @@ export async function saveEntityRow(entityKey: string, formData: FormData) {
 
   revalidatePath(`/admin/${entityKey}`);
   revalidatePath("/", "layout"); // reflete no site público
-  redirect(`/admin/${entityKey}`);
+  redirect(entityKey === "pacotes" ? `/admin/pacotes?tipo=${formData.get("kind") || "renantur"}` : `/admin/${entityKey}`);
 }
 
 export async function deleteEntityRow(entityKey: string, id: number) {
@@ -335,6 +336,129 @@ export async function deleteRoom(saleId: number, roomId: string) {
     });
   }
   await saveTripSales(trip, changed);
+}
+
+// ───── Prestadores e fornecedores ─────
+const PROVIDER_FIELDS = ["category", "name", "city", "phone", "state", "country", "services", "notes", "contact", "email", "address", "website", "doc"];
+
+export async function saveProvider(formData: FormData) {
+  try {
+    const supabase = await createClient();
+    const row: Record<string, string> = {};
+    for (const key of PROVIDER_FIELDS) row[key] = String(formData.get(key) ?? "").trim();
+    for (const [key, label] of [["category", "a categoria"], ["name", "o nome"], ["city", "a cidade"], ["phone", "o telefone/WhatsApp"]])
+      if (!row[key]) return { error: `Informe ${label}.` };
+    const id = formData.get("id");
+    const { error } = id
+      ? await supabase.from("providers").update(row).eq("id", id)
+      : await supabase.from("providers").insert(row);
+    if (error) return { error: error.message };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Não foi possível salvar." };
+  }
+  revalidatePath("/admin/prestadores");
+  redirect("/admin/prestadores?salvo=1");
+}
+
+/** Inativa/reativa sem apagar cadastro nem histórico. */
+export async function setProviderActive(id: number, active: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("providers").update({ active }).eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/prestadores");
+}
+
+export async function addTripProvider(packageId: number, providerId: number, service: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("trip_providers").insert({ package_id: packageId, provider_id: providerId, service });
+  if (error) throw new Error(error.message);
+  revalidatePath(`/admin/viagens/${packageId}`);
+}
+
+export async function removeTripProvider(id: number, packageId: number) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("trip_providers").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath(`/admin/viagens/${packageId}`);
+}
+
+// ───── Financeiro dos pacotes (somente administradores; RLS no banco) ─────
+const FINANCE_KEYS = ["expenses", "lodging", "pricing", "operator", "receipts", "status", "closed_at", "adjustments"] as const;
+type FinancePatch = Partial<Record<(typeof FINANCE_KEYS)[number], unknown>>;
+
+export async function savePackageFinance(packageId: number, patch: FinancePatch) {
+  try {
+    if (!(await isAdmin())) return { error: "Somente administradores podem alterar o financeiro." };
+    const supabase = await createClient();
+    const row: Record<string, unknown> = { package_id: packageId };
+    for (const key of FINANCE_KEYS) if (key in patch) row[key] = patch[key];
+    if (row.status && !["aberta", "realizada", "cancelada"].includes(String(row.status))) return { error: "Situação inválida." };
+    if ("closed_at" in row && !row.closed_at) row.closed_at = null;
+    const { error } = await supabase.from("package_finance").upsert(row, { onConflict: "package_id" });
+    if (error) return { error: error.message };
+    // Vendas feitas antes de cadastrar a comissão passam a ter o registro (as já registradas não mudam).
+    if ("operator" in patch) {
+      const op = patch.operator as { pct?: number; base_per_person?: number | null };
+      const [{ data: sales }, { data: done }] = await Promise.all([
+        supabase.from("contracts").select("id, total_value, passengers").eq("package_id", packageId).neq("status", "cancelado"),
+        supabase.from("sale_commissions").select("contract_id").eq("package_id", packageId),
+      ]);
+      const has = new Set((done ?? []).map((d) => d.contract_id));
+      const missing = (sales ?? [])
+        .filter((v) => !has.has(v.id))
+        .map((v) => {
+          const pax = (Array.isArray(v.passengers) ? v.passengers : []).filter((p: { lap?: boolean }) => !p?.lap).length;
+          const perPerson = op.base_per_person ? Number(op.base_per_person) : null;
+          const base = perPerson != null ? perPerson * pax : Number(v.total_value ?? 0);
+          const pct = Number(op.pct ?? 0);
+          return { contract_id: v.id, package_id: packageId, pct, base_per_person: perPerson, base, amount: Math.round(base * pct) / 100 };
+        });
+      if (missing.length) await supabase.from("sale_commissions").insert(missing);
+    }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Não foi possível salvar." };
+  }
+  revalidatePath(`/admin/pacotes/${packageId}/financeiro`);
+  revalidatePath("/admin/relatorios/financeiro");
+  return { ok: true };
+}
+
+/** "Aplicar preço ao pacote": atualiza o valor à vista e recalcula a parcela mantendo entrada e nº de parcelas. */
+export async function applyPackagePrice(packageId: number, price: number) {
+  try {
+    if (!(await isAdmin())) return { error: "Somente administradores podem aplicar o preço." };
+    if (!(price > 0)) return { error: "Informe um preço válido." };
+    const supabase = await createClient();
+    const { data: pkg } = await supabase.from("packages").select("entry, installments").eq("id", packageId).single();
+    const fmt = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const entry = moneyValue(pkg?.entry) ?? 0;
+    const installments = Number(pkg?.installments ?? 0);
+    const row: Record<string, unknown> = { total: fmt(price) };
+    if (installments > 0) row.monthly = fmt(Math.max(price - entry, 0) / installments);
+    const { error } = await supabase.from("packages").update(row).eq("id", packageId);
+    if (error) return { error: error.message };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Não foi possível aplicar o preço." };
+  }
+  revalidatePath(`/admin/pacotes/${packageId}/financeiro`);
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Concede/retira acesso ao financeiro. Sempre mantém ao menos um administrador. */
+export async function setAdmin(email: string, on: boolean) {
+  if (!(await isAdmin())) throw new Error("Somente administradores podem alterar permissões.");
+  const supabase = await createClient();
+  if (on) {
+    const { error } = await supabase.from("admin_users").upsert({ email: email.toLowerCase() });
+    if (error) throw new Error(error.message);
+  } else {
+    const { count } = await supabase.from("admin_users").select("*", { count: "exact", head: true });
+    if ((count ?? 0) <= 1) throw new Error("É preciso manter ao menos um administrador.");
+    const { error } = await supabase.from("admin_users").delete().ilike("email", email);
+    if (error) throw new Error(error.message);
+  }
+  revalidatePath("/admin/equipe");
 }
 
 export async function deleteQuote(id: number) {

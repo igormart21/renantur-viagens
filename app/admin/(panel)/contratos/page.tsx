@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import { ContractDeleteButton } from "@/components/admin/contract-delete-button";
 import { FadeIn } from "@/components/admin/fade-in";
+import { whatsappHref } from "@/lib/whatsapp";
 
 const statusVariant: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   rascunho: "secondary",
@@ -25,12 +26,6 @@ const statusVariant: Record<string, "default" | "secondary" | "destructive" | "o
 function shareText(name: string, pkg: string, date: unknown) {
   const when = date ? ` com saída em ${new Date(String(date) + "T00:00:00").toLocaleDateString("pt-BR")}` : "";
   return `Olá, ${name}! Segue em anexo o voucher da sua viagem para ${pkg}${when}. Qualquer dúvida, estamos à disposição. Renantur Viagens`;
-}
-
-function whatsappHref(phone: string, text: string) {
-  let digits = phone.replace(/\D/g, "");
-  if (digits.length === 10 || digits.length === 11) digits = `55${digits}`;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
 function brl(v: unknown) {

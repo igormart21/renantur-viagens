@@ -5,22 +5,27 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { FadeIn } from "@/components/admin/fade-in";
 import { DataTable } from "@/components/admin/data-table";
 
+const PACKAGE_KINDS: Record<string, string> = { renantur: "Pacotes Renantur", operadora: "Pacotes de Operadoras" };
+
 export default async function EntityListPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ entity: string }>;
+  searchParams: Promise<{ tipo?: string }>;
 }) {
   const { entity: entityKey } = await params;
+  const { tipo } = await searchParams;
+  const kind = entityKey === "pacotes" && tipo && PACKAGE_KINDS[tipo] ? tipo : null;
   const entity = getEntity(entityKey);
   if (!entity) notFound();
 
   let rows: Record<string, unknown>[] = [];
   if (isSupabaseConfigured) {
     const supabase = await createClient();
-    const { data } = await supabase
-      .from(entity.table)
-      .select("*")
-      .order(entity.defaultSort, { ascending: true });
+    let query = supabase.from(entity.table).select("*");
+    if (kind) query = query.eq("kind", kind);
+    const { data } = await query.order(entity.defaultSort, { ascending: true });
     rows = data ?? [];
   }
 
@@ -45,7 +50,8 @@ export default async function EntityListPage({
       <DataTable
         entityKey={entity.key}
         label={entity.label}
-        labelPlural={entity.labelPlural}
+        labelPlural={kind ? PACKAGE_KINDS[kind] : entity.labelPlural}
+        newHref={kind ? `/admin/pacotes/new?tipo=${kind}` : undefined}
         columns={columns}
         rows={rows}
       />

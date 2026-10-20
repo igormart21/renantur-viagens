@@ -6,7 +6,7 @@ import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { AdminNav } from "./admin-nav";
 
-export function AdminMobileNav({ novasCotacoes = 0 }: { novasCotacoes?: number }) {
+export function AdminMobileNav({ novasCotacoes = 0, admin = false }: { novasCotacoes?: number; admin?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -28,7 +28,7 @@ export function AdminMobileNav({ novasCotacoes = 0 }: { novasCotacoes?: number }
       </SheetTrigger>
       <SheetContent side="left" className="w-72 border-0 bg-[#0a2d57] p-0 text-white [&>button]:text-white/70 [&>button]:hover:text-white">
         <SheetTitle className="sr-only">Menu do painel</SheetTitle>
-        <AdminNav novasCotacoes={novasCotacoes} />
+        <AdminNav novasCotacoes={novasCotacoes} admin={admin} />
       </SheetContent>
     </Sheet>
   );
