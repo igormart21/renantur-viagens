@@ -287,6 +287,25 @@ html {
   width: 100%;
 }
 
+/* Widget Oner Travel: um único card, no padrão visual do site */
+#befly-wrapper .ow-container {
+  max-width: none !important;
+  width: 100% !important;
+}
+
+#befly-wrapper .ow-card {
+  border-radius: 20px !important;
+  padding: 20px 24px 24px !important;
+  box-shadow: 0 24px 60px -20px rgba(15, 40, 80, 0.28), 0 2px 8px rgba(15, 40, 80, 0.06) !important;
+}
+
+#befly-wrapper .mat-raised-button.mat-primary {
+  background-color: #f7941d !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 8px 20px -8px rgba(247, 148, 29, 0.6) !important;
+}
+
 /* ============================================================
    TEMA DO PAINEL ADMIN — paleta da marca Renantur
    (teal, coral, verde, creme). Escopado em .theme-admin para

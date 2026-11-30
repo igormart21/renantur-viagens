@@ -117,7 +117,7 @@ export const Hero = ({
       {/* Card de busca (sobreposto) */}
       <div id="busca" className="container relative z-20 mx-auto -mt-16 px-5 xl:px-10">
         {/* Motor de busca Oner Travel (widget befly) */}
-        <div id="befly-wrapper" className="rounded-2xl bg-white shadow-xl shadow-primary/10">
+        <div id="befly-wrapper">
           <befly-widget language="pt-br" new-tab="true" />
         </div>
         <link
