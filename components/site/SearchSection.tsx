@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Search } from "lucide-react";
+import Script from "next/script";
 
 declare global {
   namespace React {
@@ -46,6 +47,15 @@ export const SearchSection = () => {
           >
             <befly-widget language="pt-br" new-tab="true" />
           </div>
+          <link
+            rel="stylesheet"
+            href="https://static.onertravel.com/widget/search/production/styles.css"
+            precedence="default"
+          />
+          <Script
+            src="https://static.onertravel.com/widget/search/production/widget-befly.js"
+            strategy="afterInteractive"
+          />
         </motion.div>
       </div>
     </section>
