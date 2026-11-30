@@ -1,5 +1,4 @@
 import { Hero } from "@/components/site/home/hero";
-import { SearchSection } from "@/components/site/SearchSection";
 import { Categorias } from "@/components/site/home/categorias";
 import { ProximasViagens } from "@/components/site/home/proximas-viagens";
 import { Embarques } from "@/components/site/home/embarques";
@@ -44,7 +43,6 @@ export default async function HomePage() {
   return (
     <PageFade>
       <Hero settings={settings} slides={heroSlides} />
-      <SearchSection />
       <Categorias />
       {packages.length > 0 && <ProximasViagens items={packages} />}
       <Embarques />

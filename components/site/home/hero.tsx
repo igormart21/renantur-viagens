@@ -2,10 +2,24 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Search, Calendar, Users } from "lucide-react";
+import { Search } from "lucide-react";
+import Script from "next/script";
 import { Link } from "@/components/site/router-shim";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { DEFAULT_SETTINGS, type SiteSettings } from "@/lib/site-settings";
+
+declare global {
+  namespace React {
+    namespace JSX {
+      interface IntrinsicElements {
+        "befly-widget": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
+          language?: string;
+          "new-tab"?: string;
+        };
+      }
+    }
+  }
+}
 
 const DEFAULT_SLIDES = [
   "https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?auto=format&fit=crop&q=85&w=2560",
@@ -102,49 +116,19 @@ export const Hero = ({
 
       {/* Card de busca (sobreposto) */}
       <div id="busca" className="container relative z-20 mx-auto -mt-16 px-5 xl:px-10">
-        <form
-          action="/pacotes"
-          className="grid gap-3 rounded-2xl bg-white p-4 shadow-xl shadow-primary/10 md:grid-cols-[1.4fr_1fr_1fr_auto] md:items-center md:gap-2 md:p-3"
-        >
-          <label className="flex items-center gap-3 rounded-xl px-3 py-2 md:border-r md:border-black/5">
-            <Search className="size-5 shrink-0 text-[#00a88c]" />
-            <span className="flex flex-col">
-              <span className="text-sm font-semibold text-primary" style={{ fontFamily: "var(--font-display)" }}>
-                Para onde você quer ir?
-              </span>
-              <input
-                name="destino"
-                placeholder="Destino ou cidade"
-                className="w-full text-sm text-[#6b7280] outline-none placeholder:text-[#9aa3af]"
-              />
-            </span>
-          </label>
-          <label className="flex items-center gap-3 rounded-xl px-3 py-2 md:border-r md:border-black/5">
-            <Calendar className="size-5 shrink-0 text-[#00a88c]" />
-            <span className="flex flex-col">
-              <span className="text-sm font-semibold text-primary" style={{ fontFamily: "var(--font-display)" }}>
-                Quando?
-              </span>
-              <input name="data" placeholder="Data da viagem" className="w-full text-sm text-[#6b7280] outline-none placeholder:text-[#9aa3af]" />
-            </span>
-          </label>
-          <label className="flex items-center gap-3 rounded-xl px-3 py-2">
-            <Users className="size-5 shrink-0 text-[#00a88c]" />
-            <span className="flex flex-col">
-              <span className="text-sm font-semibold text-primary" style={{ fontFamily: "var(--font-display)" }}>
-                Quantas pessoas?
-              </span>
-              <input name="pessoas" placeholder="1 pessoa" className="w-full text-sm text-[#6b7280] outline-none placeholder:text-[#9aa3af]" />
-            </span>
-          </label>
-          <button
-            type="submit"
-            className="flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 font-semibold text-white transition-colors hover:bg-accent/90"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            <Search size={18} /> Buscar viagem
-          </button>
-        </form>
+        {/* Motor de busca Oner Travel (widget befly) */}
+        <div id="befly-wrapper" className="rounded-2xl bg-white shadow-xl shadow-primary/10">
+          <befly-widget language="pt-br" new-tab="true" />
+        </div>
+        <link
+          rel="stylesheet"
+          href="https://static.onertravel.com/widget/search/production/styles.css"
+          precedence="default"
+        />
+        <Script
+          src="https://static.onertravel.com/widget/search/production/widget-befly.js"
+          strategy="afterInteractive"
+        />
       </div>
     </section>
   );
