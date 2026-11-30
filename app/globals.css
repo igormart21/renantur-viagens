@@ -278,8 +278,14 @@ html {
   animation: revealFade 1.2s ease both;
 }
 
+/* ============================================================
+   MOTOR DE BUSCA ONER TRAVEL (widget befly, Angular Material)
+   Card único, centralizado, no padrão visual do site.
+   ============================================================ */
 #befly-wrapper {
   width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
 }
 
 #befly-wrapper befly-widget {
@@ -287,7 +293,6 @@ html {
   width: 100%;
 }
 
-/* Widget Oner Travel: um único card, no padrão visual do site */
 #befly-wrapper .ow-container {
   max-width: none !important;
   width: 100% !important;
@@ -295,7 +300,7 @@ html {
 
 #befly-wrapper .ow-card {
   border-radius: 20px !important;
-  padding: 20px 24px 24px !important;
+  padding: 12px 20px 20px !important;
   box-shadow: 0 24px 60px -20px rgba(15, 40, 80, 0.28), 0 2px 8px rgba(15, 40, 80, 0.06) !important;
 }
 
@@ -304,6 +309,79 @@ html {
   border-radius: 12px !important;
   font-weight: 600 !important;
   box-shadow: 0 8px 20px -8px rgba(247, 148, 29, 0.6) !important;
+}
+
+/* Desktop: abas e opções centralizadas (a lista inteira centraliza,
+   então o sublinhado da aba ativa continua alinhado) */
+@media (min-width: 768px) {
+  #befly-wrapper .mat-tab-label-container { justify-content: center; }
+  #befly-wrapper .mat-tab-list { flex-grow: 0 !important; }
+  #befly-wrapper .ow-options { justify-content: center; gap: 8px; }
+}
+
+/* Mobile: abas em grade 3x2 (sem rolagem lateral) e opções lado a lado */
+@media (max-width: 767px) {
+  #befly-wrapper .ow-card {
+    padding: 12px 12px 16px !important;
+    border-radius: 16px !important;
+  }
+  #befly-wrapper .mat-tab-header-pagination,
+  #befly-wrapper .mat-ink-bar { display: none !important; }
+  #befly-wrapper .mat-tab-header { border-bottom: 0 !important; }
+  #befly-wrapper .mat-tab-labels,
+  #befly-wrapper .mat-tab-list,
+  #befly-wrapper .mat-tab-label-container,
+  #befly-wrapper .mat-tab-header {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #befly-wrapper .mat-tab-list { transform: none !important; }
+  #befly-wrapper .mat-tab-labels {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  #befly-wrapper .mat-tab-label {
+    min-width: 0 !important;
+    height: auto !important;
+    padding: 8px 4px !important;
+    border-radius: 12px;
+    opacity: 1 !important;
+    overflow: visible !important;
+    background: #f4f6f9;
+  }
+  #befly-wrapper .mat-tab-label-active { background: #0a2d57; }
+  #befly-wrapper .mat-tab-label-active .ow-tab-text,
+  #befly-wrapper .mat-tab-label-active .material-symbols-outlined { color: #fff !important; }
+  #befly-wrapper .mat-tab-label-content {
+    flex-direction: column;
+    gap: 2px;
+    height: auto !important;
+  }
+  #befly-wrapper .mat-tab-label .ow-tab-icon { height: auto !important; }
+  #befly-wrapper .mat-tab-label .ow-tab-icon .material-symbols-outlined { font-size: 22px !important; }
+  #befly-wrapper .mat-tab-label-content > div:not(.ow-tab-icon) {
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+    text-align: center;
+  }
+  #befly-wrapper .ow-options {
+    flex-direction: row !important;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  #befly-wrapper .ow-options > div {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+  #befly-wrapper .ow-options .ow-text {
+    flex: 1;
+    text-align: left;
+    white-space: nowrap;
+  }
 }
 
 /* ============================================================
