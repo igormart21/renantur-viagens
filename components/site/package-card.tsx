@@ -1,6 +1,7 @@
 import { PackagePrice } from "./package-price";
 import { Clock, Bus } from "lucide-react";
 import { Link } from "@/components/site/router-shim";
+import { seatsLeft } from "@/lib/seats";
 
 type Pkg = Record<string, unknown>;
 
@@ -29,12 +30,17 @@ export function slugify(pkg: Pkg) {
   return s(pkg.name).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
-/** Card de pacote no estilo da vitrine: corpo branco, compacto. Usado na home e em /pacotes. */
+/**
+ * Card de pacote padrão do site (home e /pacotes). Altura fixa por conteúdo:
+ * título sempre em 2 linhas e preço com altura reservada, para todos os cards
+ * ficarem do mesmo tamanho e o botão sempre alinhado.
+ */
 export function PackageCard({ pkg }: { pkg: Pkg }) {
+  const left = seatsLeft(pkg);
   return (
     <Link
       to={`/pacotes/${slugify(pkg)}`}
-      className="group block h-full overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl"
     >
       {/* imagem */}
       <div className="relative h-52 overflow-hidden sm:h-48">
@@ -50,27 +56,34 @@ export function PackageCard({ pkg }: { pkg: Pkg }) {
             {s(pkg.tag)}
           </span>
         )}
+        {left !== null && left <= 10 && (
+          <span className={`absolute bottom-3 left-3 rounded-md px-2.5 py-1 text-[11px] font-bold text-white ${left === 0 ? "bg-primary/80" : "bg-red-500"}`}>
+            {left === 0 ? "Esgotado · lista de espera" : `Últimas ${left} ${left === 1 ? "vaga" : "vagas"}!`}
+          </span>
+        )}
       </div>
 
       {/* conteúdo */}
-      <div className="p-5">
-        <h3 className="font-display text-lg font-bold text-primary">{s(pkg.name)}</h3>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="line-clamp-2 min-h-[3.5rem] font-display text-lg font-bold leading-7 text-primary" title={s(pkg.name)}>
+          {s(pkg.name)}
+        </h3>
         <p className="mt-0.5 line-clamp-1 text-sm text-[#6b7280]">{s(pkg.location)}</p>
 
-        <div className="mt-3 flex items-center gap-4 text-xs text-[#6b7280]">
+        <div className="mt-3 flex min-w-0 items-center gap-4 text-xs text-[#6b7280]">
           {s(pkg.duration) && (
-            <span className="flex items-center gap-1"><Clock size={13} className="text-primary/50" />{s(pkg.duration)}</span>
+            <span className="flex shrink-0 items-center gap-1"><Clock size={13} className="text-primary/50" />{s(pkg.duration)}</span>
           )}
           {s(pkg.type) && (
-            <span className="flex items-center gap-1"><Bus size={13} className="text-primary/50" />{s(pkg.type)}</span>
+            <span className="flex min-w-0 items-center gap-1" title={s(pkg.type)}><Bus size={13} className="shrink-0 text-primary/50" /><span className="truncate">{s(pkg.type)}</span></span>
           )}
         </div>
 
-        <div className="mt-4 border-t border-black/5 pt-3">
+        <div className="mb-4 mt-4 min-h-[5.75rem] border-t border-black/5 pt-3">
           <PackagePrice pkg={pkg} />
         </div>
 
-        <span className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition-colors group-hover:bg-accent/90" style={{ fontFamily: "var(--font-display)" }}>
+        <span className="mt-auto flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition-colors group-hover:bg-accent/90" style={{ fontFamily: "var(--font-display)" }}>
           Ver detalhes
         </span>
       </div>

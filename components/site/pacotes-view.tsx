@@ -1,12 +1,9 @@
 "use client";
 
-import { PackagePrice } from "./package-price";
-import { motion, AnimatePresence } from "framer-motion";
-import { Clock, MapPin, ArrowRight, Bus, Plane, Ship, Globe } from "lucide-react";
+import { motion } from "framer-motion";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { slugify } from "@/components/site/package-card";
-import { seatsLeft } from "@/lib/seats";
+import { PackageCard } from "@/components/site/package-card";
 
 type Cat = "Todos" | "Aéreos" | "Rodoviários" | "Cruzeiros" | "Internacional";
 
@@ -27,30 +24,6 @@ const defaultPackages = [
 
 const categories: Cat[] = ["Todos", "Aéreos", "Rodoviários", "Cruzeiros", "Internacional"];
 
-const categoryIcon: Record<string, string> = {
-  Aéreos: "✈️",
-  Rodoviários: "🚌",
-  Cruzeiros: "🚢",
-  Internacional: "🌎",
-};
-
-const TransportIcon = ({ category }: { category: string }) => {
-  const cls = "text-primary";
-  if (category === "Rodoviários") return <Bus size={24} className={cls} />;
-  if (category === "Aéreos") return <Plane size={24} className={cls} />;
-  if (category === "Cruzeiros") return <Ship size={24} className={cls} />;
-  return <Globe size={24} className={cls} />;
-};
-
-function SeatsBadge({ left }: { left: number | null }) {
-  if (left === null || left > 10) return null;
-  return (
-    <span className={`self-start rounded-full px-3 py-1 text-xs font-bold text-white ${left === 0 ? "bg-primary/60" : "bg-accent"}`}>
-      {left === 0 ? "Esgotado · lista de espera" : `Últimas ${left} ${left === 1 ? "vaga" : "vagas"}!`}
-    </span>
-  );
-}
-
 export type PackageItem = (typeof defaultPackages)[number];
 
 export function PacotesView({ items }: { items?: PackageItem[] }) {
@@ -70,7 +43,7 @@ export function PacotesView({ items }: { items?: PackageItem[] }) {
       className="min-h-screen bg-background"
     >
       {/* Page Header */}
-      <div className="pt-36 pb-12 container mx-auto px-6 xl:px-12">
+      <div className="pt-36 pb-12 container mx-auto px-5 xl:px-10">
         <p className="editorial-label text-accent mb-3">Vitrine de Passeios</p>
         <h1
           className="text-5xl md:text-7xl font-bold text-primary leading-tight mb-4"
@@ -86,7 +59,7 @@ export function PacotesView({ items }: { items?: PackageItem[] }) {
       </div>
 
       {/* Filters */}
-      <div className="container mx-auto px-6 xl:px-12 mb-10">
+      <div className="container mx-auto px-5 xl:px-10 mb-10">
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => (
             <button
@@ -105,96 +78,12 @@ export function PacotesView({ items }: { items?: PackageItem[] }) {
       </div>
 
       {/* Grid */}
-      <div className="container mx-auto px-6 xl:px-12 pb-20">
-        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((pkg, i) => (
-              <motion.a
-                href={`/pacotes/${slugify(pkg)}`}
-                layout
-                key={pkg.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ delay: i * 0.06, duration: 0.4 }}
-                className="rounded-2xl overflow-hidden shadow-card hover:shadow-xl hover:-translate-y-1 transition-all duration-400 cursor-pointer group flex flex-col bg-white border border-black/5"
-              >
-                {/* Image */}
-                <div className="relative overflow-hidden" style={{ aspectRatio: "4/3" }}>
-                  <img src={pkg.img} alt={pkg.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-
-                  {/* Category badge */}
-                  <div className="absolute top-3 left-3">
-                    <span className="flex items-center gap-1.5 bg-white/90 backdrop-blur-sm text-primary text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-full shadow-sm">
-                      {categoryIcon[pkg.category] ?? "🌐"} {pkg.category === "Rodoviários" ? "Rodoviário" : pkg.category}
-                    </span>
-                  </div>
-                  <div className="absolute top-3 right-3">
-                    <span className="bg-accent text-white text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-full">
-                      {pkg.tag}
-                    </span>
-                  </div>
-
-                  {/* Gradient to dark (só na imagem, pra legibilidade das pills) */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-
-                  {/* Duration + type pills */}
-                  <div className="absolute bottom-3 left-3 flex gap-1.5 flex-wrap">
-                    <span className="flex items-center gap-1 bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-full">
-                      <Clock size={11} /> {pkg.duration}
-                    </span>
-                    <span className="bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-full">
-                      {pkg.type}
-                    </span>
-                  </div>
-
-                  {/* Transport icon badge */}
-                  <div className="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center">
-                    <TransportIcon category={pkg.category} />
-                  </div>
-                </div>
-
-                {/* Info panel — corpo branco */}
-                <div className="bg-white flex-1 p-6 flex flex-col gap-3">
-                  {/* Destination */}
-                  <div>
-                    <h3
-                      className="text-primary font-bold text-2xl leading-tight"
-                      style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-                    >
-                      {pkg.name} <span className="text-lg">{pkg.flag}</span>
-                    </h3>
-                    <p className="text-primary/50 text-sm font-medium mt-0.5">{pkg.subtitle}</p>
-                  </div>
-
-                  {/* Location */}
-                  <div className="flex items-center gap-1.5 text-primary/40 text-xs font-medium">
-                    <MapPin size={11} className="text-accent" />
-                    {pkg.location}
-                  </div>
-
-                  {/* Includes */}
-                  <p className="text-primary/45 text-xs leading-relaxed border-t border-black/5 pt-3">
-                    {pkg.includes}
-                  </p>
-
-                  <SeatsBadge left={seatsLeft(pkg as unknown as Record<string, unknown>)} />
-
-                  {/* Pricing */}
-                  <div className="mt-auto pt-2">
-                    <PackagePrice pkg={pkg} />
-                  </div>
-
-                  {/* CTA */}
-                  <span className="mt-2 w-full flex items-center justify-center gap-2 bg-accent text-white text-sm font-bold py-3 rounded-xl group-hover:bg-accent/90 transition-colors">
-                    Ver detalhes
-                    <ArrowRight size={14} />
-                  </span>
-                </div>
-              </motion.a>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+      <div className="container mx-auto px-5 xl:px-10 pb-20">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((pkg) => (
+            <PackageCard key={pkg.id} pkg={pkg as unknown as Record<string, unknown>} />
+          ))}
+        </div>
       </div>
 
     </motion.div>

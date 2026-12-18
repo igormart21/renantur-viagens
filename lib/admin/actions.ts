@@ -539,6 +539,23 @@ export async function deleteAgent(userId: string) {
   revalidatePath("/admin/equipe");
 }
 
+/** Mensagens de erro do Supabase Auth em português (o Supabase só responde em inglês). */
+function loginErrorPt(code?: string) {
+  switch (code) {
+    case "invalid_credentials":
+      return "E-mail ou senha incorretos. Confira os dados e tente novamente.";
+    case "email_not_confirmed":
+      return "Este e-mail ainda não foi confirmado.";
+    case "user_banned":
+      return "Este usuário está bloqueado. Fale com o administrador.";
+    case "over_request_rate_limit":
+    case "over_email_send_rate_limit":
+      return "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.";
+    default:
+      return "Não foi possível entrar agora. Tente novamente em instantes.";
+  }
+}
+
 export async function signIn(formData: FormData) {
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
@@ -547,7 +564,7 @@ export async function signIn(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
-    return { error: error.message };
+    return { error: loginErrorPt(error.code) };
   }
   redirect(redirectTo || "/admin");
 }

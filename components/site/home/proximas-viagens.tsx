@@ -8,7 +8,8 @@ function s(v: unknown) {
   return v == null ? "" : String(v);
 }
 
-const INITIAL_COUNT = 6;
+// 4 fileiras de 3 cards no desktop; se houver menos pacotes ativos, mostra os que existirem.
+const INITIAL_COUNT = 12;
 
 export function ProximasViagens({ items }: { items: Pkg[] }) {
   const visible = items.slice(0, INITIAL_COUNT);
