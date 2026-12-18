@@ -34,6 +34,8 @@ function Cell({ value }: { value: unknown }) {
     return <span className="text-muted-foreground">{value.length} item(s)</span>;
   }
   const str = value == null ? "" : String(value);
+  const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str); // data do banco → dd/mm/aaaa
+  if (date) return <span>{`${date[3]}/${date[2]}/${date[1]}`}</span>;
   if (isImage(str)) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={str} alt="" className="h-10 w-16 rounded-md object-cover ring-1 ring-border" />;

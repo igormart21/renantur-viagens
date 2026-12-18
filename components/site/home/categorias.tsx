@@ -8,10 +8,10 @@ import { Link } from "@/components/site/router-shim";
 import { Reveal } from "./reveal";
 
 const CATS = [
-  { icon: Bus, label: "Excursões Rodoviário", href: "/pacotes?categoria=Rodoviários" },
-  { icon: Globe, label: "Aéreo Internacional", href: "/pacotes?categoria=Internacional" },
-  { icon: Plane, label: "Aéreo Nacional", href: "/pacotes?categoria=Aéreos" },
-  { icon: Ship, label: "Cruzeiros", href: "/pacotes?categoria=Cruzeiros" },
+  { icon: Bus, label: "Excursões Rodoviário", href: "/pacotes?origem=renantur&modalidade=rodoviaria" },
+  { icon: Globe, label: "Aéreo Internacional", href: "/pacotes?escopo=internacional" },
+  { icon: Plane, label: "Aéreo Nacional", href: "/pacotes?origem=renantur&modalidade=aerea" },
+  { icon: Ship, label: "Cruzeiros", href: "/pacotes?modalidade=cruzeiro" },
 ];
 
 export const Categorias = () => {

@@ -45,7 +45,7 @@ update public.packages set featured = true
 -- Ajustes iniciais dos 10 pacotes atuais (só se ainda não foram editados no painel).
 -- Nomes curtos para o menu "Pacotes nacionais/internacionais"; podem ser trocados em
 -- Pacotes → editar → "Destino no menu".
-update public.packages set scope = 'internacional', modality = 'internacional'
+update public.packages set scope = 'internacional', modality = 'internacional', category = 'Internacional'
   where id = 15 and btrim(location) = 'Chile' and scope = 'nacional';
 update public.packages as p set destination = v.dest
   from (values

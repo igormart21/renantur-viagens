@@ -114,7 +114,7 @@ export const Navbar = ({ settings = DEFAULT_SETTINGS, menu }: { settings?: SiteS
                   style={font}
                   aria-expanded={isOpen}
                   aria-haspopup="true"
-                  onClick={() => setDropdown(isOpen ? null : item.label)}
+                  onClick={() => setDropdown(item.label)}
                 >
                   {item.short ?? item.label}
                   <ChevronDown size={14} className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
