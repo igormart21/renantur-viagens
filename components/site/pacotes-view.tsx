@@ -26,7 +26,9 @@ const categories: Cat[] = ["Todos", "Aéreos", "Rodoviários", "Cruzeiros", "Int
 
 export type PackageItem = (typeof defaultPackages)[number];
 
-export function PacotesView({ items }: { items?: PackageItem[] }) {
+type Heading = { label: string; title: string; subtitle: string } | null;
+
+export function PacotesView({ items, heading = null }: { items?: PackageItem[]; heading?: Heading }) {
   const searchParams = useSearchParams();
   const categoriaParam = searchParams.get("categoria");
   const initialCat: Cat = categories.includes(categoriaParam as Cat) ? (categoriaParam as Cat) : "Todos";
@@ -44,21 +46,28 @@ export function PacotesView({ items }: { items?: PackageItem[] }) {
     >
       {/* Page Header */}
       <div className="pt-36 pb-12 container mx-auto px-5 xl:px-10">
-        <p className="editorial-label text-accent mb-3">Vitrine de Passeios</p>
+        <p className="editorial-label text-accent mb-3">{heading?.label ?? "Vitrine de Passeios"}</p>
         <h1
           className="text-5xl md:text-7xl font-bold text-primary leading-tight mb-4"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
-          Nossas
-          <br />
-          <em className="text-primary/50 font-semibold">Excursões.</em>
+          {heading ? (
+            heading.title
+          ) : (
+            <>
+              Nossas
+              <br />
+              <em className="text-primary/50 font-semibold">Excursões.</em>
+            </>
+          )}
         </h1>
         <p className="text-foreground/50 text-base md:text-lg max-w-xl leading-relaxed">
-          Aéreos, rodoviários, cruzeiros e internacionais — encontre o roteiro perfeito para você e sua família.
+          {heading?.subtitle ?? "Aéreos, rodoviários, cruzeiros e internacionais — encontre o roteiro perfeito para você e sua família."}
         </p>
       </div>
 
-      {/* Filters */}
+      {/* Filters (só na vitrine geral; os itens do menu já chegam filtrados) */}
+      {!heading && (
       <div className="container mx-auto px-5 xl:px-10 mb-10">
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => (
@@ -76,6 +85,7 @@ export function PacotesView({ items }: { items?: PackageItem[] }) {
           ))}
         </div>
       </div>
+      )}
 
       {/* Grid */}
       <div className="container mx-auto px-5 xl:px-10 pb-20">
@@ -84,6 +94,14 @@ export function PacotesView({ items }: { items?: PackageItem[] }) {
             <PackageCard key={pkg.id} pkg={pkg as unknown as Record<string, unknown>} />
           ))}
         </div>
+        {filtered.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-primary/15 bg-white px-6 py-14 text-center">
+            <p className="font-display text-lg font-bold text-primary">Novas datas em breve</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-primary/55">
+              Ainda não há saídas publicadas aqui. Fale com a Renantur pelo WhatsApp para saber as próximas datas.
+            </p>
+          </div>
+        )}
       </div>
 
     </motion.div>

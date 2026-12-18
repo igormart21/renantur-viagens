@@ -5,10 +5,12 @@ import { DEFAULT_SETTINGS, type SiteSettings } from "@/lib/site-settings";
 
 const RAPIDOS = [
   { label: "Início", href: "/" },
-  { label: "Excursões", href: "/pacotes" },
-  { label: "Excursões", href: "/pacotes?categoria=Rodoviários" },
-  { label: "Internacionais", href: "/pacotes" },
-  { label: "Cruzeiros", href: "/pacotes" },
+  { label: "Ofertas de viagens", href: "/ofertas" },
+  { label: "Calendário de viagens", href: "/calendario" },
+  { label: "Excursões Renantur", href: "/pacotes?origem=renantur" },
+  { label: "Pacotes nacionais", href: "/pacotes?escopo=nacional" },
+  { label: "Pacotes internacionais", href: "/pacotes?escopo=internacional" },
+  { label: "Cruzeiros marítimos", href: "/pacotes?modalidade=cruzeiro" },
   { label: "Aluguel de Ônibus", href: "/transfer" },
 ];
 export const Footer = ({ settings = DEFAULT_SETTINGS }: { settings?: SiteSettings }) => {

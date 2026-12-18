@@ -17,7 +17,7 @@ export default async function NewEntityPage({
   const { entity: entityKey } = await params;
   const { tipo } = await searchParams;
   // Novo pacote já nasce no tipo do submenu (Renantur ou Operadoras).
-  const defaults = entityKey === "pacotes" && (tipo === "renantur" || tipo === "operadora") ? { kind: tipo, active: true } : null;
+  const defaults = entityKey === "pacotes" && (tipo === "renantur" || tipo === "operadora") ? { kind: tipo, active: true, in_calendar: true, modality: tipo === "operadora" ? "pacote" : "rodoviaria", scope: "nacional" } : null;
   const entity = getEntity(entityKey);
   if (!entity) notFound();
 

@@ -2,6 +2,7 @@ import { PackagePrice } from "./package-price";
 import { Clock, Bus } from "lucide-react";
 import { Link } from "@/components/site/router-shim";
 import { seatsLeft } from "@/lib/seats";
+import { isActiveOffer, modalityLabel, modalityOf } from "@/lib/vitrines";
 
 type Pkg = Record<string, unknown>;
 
@@ -9,19 +10,12 @@ function s(v: unknown) {
   return v == null ? "" : String(v);
 }
 
-const CAT_LABEL: Record<string, string> = {
-  Aéreos: "Aéreo",
-  Rodoviários: "Excursão",
-  Cruzeiros: "Cruzeiro",
-  Internacional: "Internacional",
-};
-
 // cor do selo promocional conforme a tag
 function tagStyle(tag: string): string {
   const t = tag.toLowerCase();
   if (/(última|ultima|vaga)/.test(t)) return "bg-red-500";
   if (/(lançamento|lancamento|novo)/.test(t)) return "bg-[#00a88c]";
-  if (/(procurado|vendido|destaque)/.test(t)) return "bg-accent";
+  if (/(procurado|vendido|destaque|oferta)/.test(t)) return "bg-accent";
   return "bg-accent";
 }
 
@@ -37,6 +31,8 @@ export function slugify(pkg: Pkg) {
  */
 export function PackageCard({ pkg }: { pkg: Pkg }) {
   const left = seatsLeft(pkg);
+  const lastSeats = left === 0 ? "Esgotado · lista de espera" : left !== null && left <= 10 ? `Últimas ${left} ${left === 1 ? "vaga" : "vagas"}!` : pkg.last_seats === true ? "Últimas vagas!" : "";
+  const tag = s(pkg.tag) || (isActiveOffer(pkg) ? "Oferta" : "");
   return (
     <Link
       to={`/pacotes/${slugify(pkg)}`}
@@ -49,16 +45,16 @@ export function PackageCard({ pkg }: { pkg: Pkg }) {
           <img src={s(pkg.img)} alt={s(pkg.name)} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
         )}
         <span className="absolute left-3 top-3 rounded-md bg-primary/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
-          {CAT_LABEL[s(pkg.category)] ?? "Pacote"}
+          {modalityLabel(modalityOf(pkg), "short") || "Pacote"}
         </span>
-        {s(pkg.tag) && (
-          <span className={`absolute right-3 top-3 rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white ${tagStyle(s(pkg.tag))}`}>
-            {s(pkg.tag)}
+        {tag && (
+          <span className={`absolute right-3 top-3 max-w-[60%] truncate rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white ${tagStyle(tag)}`}>
+            {tag}
           </span>
         )}
-        {left !== null && left <= 10 && (
+        {lastSeats && (
           <span className={`absolute bottom-3 left-3 rounded-md px-2.5 py-1 text-[11px] font-bold text-white ${left === 0 ? "bg-primary/80" : "bg-red-500"}`}>
-            {left === 0 ? "Esgotado · lista de espera" : `Últimas ${left} ${left === 1 ? "vaga" : "vagas"}!`}
+            {lastSeats}
           </span>
         )}
       </div>

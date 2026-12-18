@@ -109,6 +109,7 @@ export async function duplicatePackage(id: number) {
       active: false,
       seats_used: 0,
       departure: null,
+      return_date: null,
     })
     .select("id")
     .single();

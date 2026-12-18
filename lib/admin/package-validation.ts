@@ -10,6 +10,8 @@ export function moneyValue(value: unknown): number | null {
   return Number(text.replace(/\./g, "").replace(",", "."))
 }
 
+const MODALITIES = ["bate-volta", "rodoviaria", "aerea", "internacional", "pacote", "cruzeiro"]
+
 export function validatePackage(row: Record<string, unknown>) {
   if (!String(row.name ?? "").trim())
     throw new Error("Informe o nome do pacote.")
@@ -48,6 +50,25 @@ export function validatePackage(row: Record<string, unknown>) {
   if (!row.monthly && !row.total)
     throw new Error("Informe o valor à vista ou o parcelamento.")
   if (row.kind !== "operadora") row.kind = "renantur"
+  // Cartão de crédito (opcional): os dois campos juntos ou nenhum
+  const card = moneyValue(row.card_monthly)
+  if (card !== null && card <= 0) throw new Error("O valor da parcela no cartão deve ser maior que zero.")
+  row.card_monthly = card === null ? "" : card.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  if (row.card_monthly) {
+    if (!Number.isInteger(row.card_installments) || Number(row.card_installments) < 1)
+      throw new Error("Informe a quantidade de parcelas no cartão.")
+  } else row.card_installments = 0
+  // Classificação do menu; a categoria antiga é derivada dela (links antigos continuam funcionando)
+  if (!MODALITIES.includes(String(row.modality))) row.modality = "pacote"
+  if (row.scope !== "internacional") row.scope = "nacional"
+  row.destination = String(row.destination ?? "").trim() || String(row.location ?? "").trim()
+  row.category =
+    row.modality === "cruzeiro" ? "Cruzeiros"
+    : row.scope === "internacional" ? "Internacional"
+    : row.modality === "rodoviaria" || row.modality === "bate-volta" ? "Rodoviários"
+    : "Aéreos"
+  if (row.departure && row.return_date && String(row.return_date) < String(row.departure))
+    throw new Error("A data de retorno não pode ser antes da data de saída.")
   if (!Number.isInteger(row.seats) || Number(row.seats) < 1 || Number(row.seats) > 64)
     throw new Error("O total de vagas deve ser entre 1 e 64.")
   for (const key of ["itinerary", "faq", "boarding_points"]) {

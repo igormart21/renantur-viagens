@@ -27,7 +27,10 @@ export default async function HomePage() {
     .map((h) => String((h as Record<string, unknown>).img ?? ""))
     .filter(Boolean);
 
-  const packages = (packageRows ?? []) as Record<string, unknown>[];
+  const allPackages = (packageRows ?? []) as Record<string, unknown>[];
+  // "Destacar na página inicial": se nenhum pacote estiver marcado, mostra todos (comportamento anterior)
+  const featured = allPackages.filter((p) => p.featured === true);
+  const packages = featured.length > 0 ? featured : allPackages;
   const testimonials = (testimonialRows ?? []).map((t) => ({
     name: String((t as Record<string, unknown>).name ?? ""),
     city: String((t as Record<string, unknown>).city ?? ""),
