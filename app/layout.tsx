@@ -16,7 +16,6 @@ export const metadata: Metadata = {
   title: "Renantur Viagens | Agência de Turismo Premium",
   description:
     "Renantur Viagens - Agência de turismo premium no Sul Fluminense. Pacotes aéreos, rodoviários, cruzeiros, transfer e destinos exclusivos.",
-  icons: { icon: "/favicon.svg" },
 }
 
 export default function RootLayout({
