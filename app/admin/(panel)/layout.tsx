@@ -43,12 +43,8 @@ export default async function PanelLayout({
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-black/5 bg-[#f1f5f9]/80 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 md:hidden">
             <AdminMobileNav novasCotacoes={novasCotacoes} admin={admin} />
-            <span
-              className="font-display text-xl font-bold text-primary"
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-            >
-              Renantur
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/renantur-logo.png" alt="Renantur Viagens" className="h-10 w-auto object-contain" />
           </div>
           <div className="hidden md:block" />
           <div className="flex items-center gap-2 sm:gap-4">

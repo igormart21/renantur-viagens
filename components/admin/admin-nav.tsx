@@ -107,14 +107,11 @@ export function AdminNav({ novasCotacoes = 0, admin = false }: { novasCotacoes?:
   return (
     <nav className="admin-sidebar flex h-full flex-col overflow-y-auto px-3 pb-4">
       {/* Marca */}
-      <div className="px-3 pb-2 pt-6">
-        <p
-          className="font-display text-2xl font-bold leading-none text-white"
-          style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-        >
-          Renantur
-        </p>
-        <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#f7941d]">
+      <div className="px-3 pb-2 pt-5">
+        {/* versão com texto branco (a mesma do rodapé do site), para o fundo azul */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/assets/logo-footer-transparent.png" alt="Renantur Viagens" className="h-16 w-auto object-contain" />
+        <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#f7941d]">
           Painel
         </p>
       </div>
